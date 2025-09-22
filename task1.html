@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CustomCraft</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Poppins", sans-serif; scroll-behavior: smooth; }
+
+    /* Navbar */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 50px; transition: all 0.3s ease;
+      z-index: 1000; background: transparent;
+    }
+    nav.scrolled { background: rgba(0,0,0,0.85); padding: 10px 50px; }
+    nav .logo {
+      font-size: 2rem; font-weight: 900; letter-spacing: 2px;
+      background: linear-gradient(90deg,#b700ffc7,#ee0979,#ffd32a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+    }
+    nav .logo span {
+      color: #ffd32a; -webkit-text-fill-color: #ffd32a;
+    }
+    nav ul { list-style: none; display: flex; gap: 30px; }
+    nav ul li a {
+      text-decoration: none; color: white; font-weight: 500;
+      position: relative; transition: color 0.3s;
+    }
+    nav ul li a.active { color: #ffd32a; }
+    nav ul li a::after {
+      content: ""; position: absolute; left: 0; bottom: -5px;
+      width: 0; height: 2px; background: #ffd32a; transition: width 0.3s;
+    }
+    nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
+
+    /* Hamburger */
+    .hamburger { display: none; flex-direction: column; cursor: pointer; gap: 5px; }
+    .hamburger span { width: 25px; height: 3px; background: white; border-radius: 3px; }
+
+    @media(max-width:768px) {
+      nav { padding: 15px 20px; }
+      nav ul {
+        position: fixed; top: 70px; right: -100%;
+        background: rgba(0,0,0,0.9); flex-direction: column;
+        width: 200px; height: 100vh; gap: 20px; padding-top: 40px;
+        transition: right 0.3s ease;
+      }
+      nav ul.active { right: 0; }
+      .hamburger { display: flex; }
+    }
+
+    /* Sections */
+    section {
+      min-height: 100vh; display: flex; justify-content: center;
+      align-items: center; color: white; text-align: center;
+      flex-direction: column; padding: 50px 20px;
+      opacity: 0; transform: translateY(50px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    section.show { opacity: 1; transform: translateY(0); }
+
+    #home { background: linear-gradient(120deg,#a600ff,#bc09eea5); }
+    #shop { background: #f4f4f4; color: #333; }
+    #contact { background: linear-gradient(120deg,#4e54c8,#8f94fb); color: white; }
+
+    h1, h2 { margin-bottom: 20px; }
+    p { max-width: 600px; margin-bottom: 20px; }
+
+    button {
+      padding: 10px 20px; border: none; border-radius: 20px;
+      background: #ffd32a; color: black; font-weight: bold;
+      cursor: pointer; transition: transform 0.3s;
+    }
+    button:hover { transform: scale(1.1); }
+
+    /* Shop Grid */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1200px;
+      margin-top: 30px;
+    }
+    .product-card {
+      background: white; border-radius: 15px; padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 20px rgba(0, 2, 1, 0.250);
+    }
+    .product-card img {
+      width: 100%; height: 200px; object-fit: cover;
+      border-radius: 10px; margin-bottom: 15px;
+    }
+    .product-card h3 { margin-bottom: 10px; }
+    .product-card p { font-size: 0.9rem; margin-bottom: 10px; }
+    .product-card button { width: 100%; }
+
+    /* Modal (Login + Cart) */
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 2, 0, 0.250); display: flex; justify-content: center; align-items: center;
+      z-index: 2000;
+    }
+    .modal-content {
+      background: white; padding: 30px; border-radius: 15px;
+      width: 300px; text-align: center; animation: fadeIn 0.5s ease;
+    }
+    .modal-content h2 { margin-bottom: 20px; color: #333; }
+    .modal-content input {
+      width: 100%; padding: 10px; margin: 10px 0;
+      border: 1px solid #ccc; border-radius: 8px;
+    }
+    .modal-content button {
+      width: 100%; background: #4e54c8; color: white; border-radius: 8px;
+    }
+    .close-btn {
+      position: absolute; top: 20px; right: 30px; font-size: 2rem;
+      color: white; cursor: pointer;
+    }
+    @keyframes fadeIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Floating Cart Button */
+    #cartBtn {
+      position:fixed; bottom:20px; right:20px;
+      background:#2affed; border:none; border-radius:50%;
+      width:60px; height:60px; font-size:1.5rem;
+      cursor:pointer; box-shadow:0 4px 10px rgba(0, 2, 1, 0.250);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <div class="logo">Custom<span>Craft</span></div>
+    <ul id="menu">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#" id="loginBtn">Login</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Home Section -->
+  <section id="home">
+    <h1>Welcome to CustomCraft</h1>
+    <p>Your one-stop shop for premium Dresses, Shoes, Watches, and Accessories for Men, Women, and Children.</p>
+    <button>Explore Now</button>
+  </section>
+
+  <!-- Shop Section -->
+  <section id="shop">
+    <h2>Shop by Category</h2>
+    <div class="shop-grid">
+
+      <div class="product-card">
+        <img src="https://via.placeholder.com/250x200.png?text=Zara+Dress" alt="Dress">
+        <h3>Zara Elegant Dress</h3>
+        <p>Women’s Collection</p>
+        <p><strong>₹3,499</strong></p>
+        <button onclick="addToCart('Zara Elegant Dress', 3499)">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <img src="https://via.placeholder.com/250x200.png?text=Levis+Shirt" alt="Men Shirt">
+        <h3>Levi’s Casual Shirt</h3>
+        <p>Men’s Apparel</p>
+        <p><strong>₹2,199</strong></p>
+        <button onclick="addToCart('Levi’s Casual Shirt', 2199)">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <img src="https://via.placeholder.com/250x200.png?text=Nike+Sneakers" alt="Shoes">
+        <h3>Nike Air Sneakers</h3>
+        <p>Sports Footwear</p>
+        <p><strong>₹5,499</strong></p>
+        <button onclick="addToCart('Nike Air Sneakers', 5499)">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <img src="https://via.placeholder.com/250x200.png?text=Fossil+Watch" alt="Watch">
+        <h3>Fossil Leather Watch</h3>
+        <p>Men’s Classic</p>
+        <p><strong>₹7,999</strong></p>
+        <button onclick="addToCart('Fossil Leather Watch', 7999)">Add to Cart</button>
+      </div>
+
+      <div class="product-card">
+        <img src="https://via.placeholder.com/250x200.png?text=Titan+Watch" alt="Watch">
+        <h3>Titan Women’s Watch</h3>
+        <p>Stylish Collection</p>
+        <p><strong>₹3,499</strong></p>
+        <button onclick="addToCart('Titan Women’s Watch', 3499)">Add to Cart</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>📧 Email: support@customcraft.com<br>📞 Phone: +1 (555) 123-4567</p>
+  </section>
+
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <h2>Login</h2>
+      <input type="text" placeholder="Email or Phone" id="loginEmail">
+      <input type="password" placeholder="Password" id="loginPassword">
+      <button onclick="login()">Login</button>
+    </div>
+    <span class="close-btn" id="closeModal">&times;</span>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal" id="cartModal">
+    <div class="modal-content">
+      <h2>Your Cart</h2>
+      <ul id="cartItems"></ul>
+      <p><strong>Total: ₹<span id="cartTotal">0</span></strong></p>
+      <button onclick="checkout()">Proceed to Checkout</button>
+      <br><br>
+      <button onclick="clearCart()">Clear Cart</button>
+    </div>
+    <span class="close-btn" id="closeCart">&times;</span>
+  </div>
+
+  <!-- Floating Cart Button -->
+  <button id="cartBtn">🛒</button>
+
+  <script>
+    // Navbar scroll effect
+    const navbar = document.getElementById("navbar");
+    window.addEventListener("scroll", () => {
+      navbar.classList.toggle("scrolled", window.scrollY > 50);
+    });
+
+    // Hamburger toggle
+    const hamburger = document.getElementById("hamburger");
+    const menu = document.getElementById("menu");
+    hamburger.addEventListener("click", () => {
+      menu.classList.toggle("active");
+    });
+    document.querySelectorAll("nav ul li a").forEach(link => {
+      link.addEventListener("click", () => menu.classList.remove("active"));
+    });
+
+    // Scrollspy
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll("nav ul li a");
+    window.addEventListener("scroll", () => {
+      let current = "";
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (scrollY >= sectionTop) current = section.getAttribute("id");
+      });
+      navLinks.forEach(link => {
+        link.classList.remove("active");
+        if (link.getAttribute("href") === `#${current}`) link.classList.add("active");
+      });
+    });
+
+    // Section animations
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("show");
+      });
+    }, { threshold: 0.2 });
+    sections.forEach(section => observer.observe(section));
+
+    // Modal Login
+    const loginBtn = document.getElementById("loginBtn");
+    const loginModal = document.getElementById("loginModal");
+    const closeModal = document.getElementById("closeModal");
+
+    loginBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      loginModal.style.display = "flex";
+    });
+
+    closeModal.addEventListener("click", () => {
+      loginModal.style.display = "none";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === loginModal) loginModal.style.display = "none";
+    });
+
+    function login() {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      if (email && password) {
+        alert(`Welcome, ${email}!`);
+        loginModal.style.display = "none";
+      } else {
+        alert("Please enter both email/phone and password.");
+      }
+    }
+
+    // Cart system
+    let cart = [];
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      alert(`${name} added to cart!`);
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById("cartItems");
+      const cartTotal = document.getElementById("cartTotal");
+      cartItems.innerHTML = "";
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        total += item.price;
+        cartItems.innerHTML += `
+          <li>${item.name} - ₹${item.price} 
+          <button onclick="removeFromCart(${index})">❌</button></li>`;
+      });
+
+      cartTotal.textContent = total;
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      updateCart();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      let items = cart.map(item => `${item.name} (₹${item.price})`).join(", ");
+      alert(`Draft Purchase: ${items}\n\nTotal: ₹${cart.reduce((sum, item) => sum + item.price, 0)}\n\nThank you for shopping at CustomCraft!`);
+      clearCart();
+      cartModal.style.display = "none";
+    }
+
+    // Cart Modal Controls
+    const cartBtn = document.getElementById("cartBtn");
+    const cartModal = document.getElementById("cartModal");
+    const closeCart = document.getElementById("closeCart");
+
+    cartBtn.addEventListener("click", () => {
+      updateCart();
+      cartModal.style.display = "flex";
+    });
+
+    closeCart.addEventListener("click", () => {
+      cartModal.style.display = "none";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === cartModal) cartModal.style.display = "none";
+    });
+  </script>
+</body>
+</html>
